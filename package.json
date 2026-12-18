@@ -1,0 +1,15 @@
+{
+  "name": "nameless-adda",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Anonymous group chat rooms shared by link",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

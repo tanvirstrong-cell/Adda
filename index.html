@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>নামহীন আড্ডা</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F2F4F7;
+    --surface: #FFFFFF;
+    --ink: #16233B;
+    --muted: #667085;
+    --line: #D9DEE6;
+    --accent: #E4572E;
+    --accent-ink: #FFFFFF;
+    --mine: #16233B;
+    --mine-ink: #FFFFFF;
+    --who-l: 36%;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10151F;
+      --surface: #1A2230;
+      --ink: #E8ECF3;
+      --muted: #98A2B3;
+      --line: #2A3446;
+      --accent: #F0714B;
+      --accent-ink: #10151F;
+      --mine: #E8ECF3;
+      --mine-ink: #10151F;
+      --who-l: 72%;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Hind Siliguri", "Noto Sans Bengali", "Kalpurush", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- হোম ---------- */
+  #home {
+    min-height: 100dvh;
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: 32px 24px calc(32px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+  }
+  .masks { display: flex; }
+  .masks span {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 26px;
+    background: hsl(var(--h) 70% 84%);
+    border: 3px solid var(--bg);
+    margin-left: -12px;
+  }
+  .masks span:first-child { margin-left: 0; }
+  #home h1 {
+    font-size: clamp(2.6rem, 11vw, 4.2rem);
+    line-height: 1.1;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  #home p { margin: 0; color: var(--muted); max-width: 30rem; }
+  .primary {
+    align-self: flex-start;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 22px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .primary:active { transform: translateY(1px); }
+
+  /* ---------- ঘর ---------- */
+  #room {
+    height: 100dvh;
+    max-width: 44rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+  header {
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  header .info { flex: 1; min-width: 0; }
+  header .count { font-weight: 700; }
+  header .me { color: var(--muted); font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .share {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #status {
+    padding: 6px 16px;
+    font-size: .88rem;
+    text-align: center;
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  #log { flex: 1; overflow-y: auto; padding: 8px 16px 16px; }
+  .empty { text-align: center; color: var(--muted); margin: 40px 16px; }
+  .sys { text-align: center; color: var(--muted); font-size: .85rem; margin: 10px 0; }
+
+  .msg { display: flex; flex-direction: column; align-items: flex-start; margin: 3px 0; }
+  .msg.first { margin-top: 14px; }
+  .msg.mine { align-items: flex-end; }
+  .who { font-size: .82rem; font-weight: 600; margin: 0 4px 2px; color: hsl(var(--h) 60% var(--who-l)); }
+  .bubble {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 7px 12px;
+    border-radius: 16px;
+    max-width: min(82%, 32rem);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .mine .bubble { background: var(--mine); color: var(--mine-ink); border-color: transparent; }
+
+  form {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  form input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  form button {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: 0;
+    border-radius: 12px;
+    padding: 0 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  form button:disabled { opacity: .5; cursor: default; }
+</style>
+</head>
+<body>
+
+<!-- হোম: নতুন ঘর বানানোর পেজ -->
+<main id="home" hidden>
+  <div class="masks" aria-hidden="true">
+    <span style="--h:20">🐯</span><span style="--h:150">🦉</span><span style="--h:210">🐟</span><span style="--h:300">🦚</span>
+  </div>
+  <h1>নাম নেই,<br>শুধু কথা।</h1>
+  <p>একটা ঘর বানাও, তারপর লিংকটা বন্ধুদের পাঠাও। যে-ই ঢুকবে সে একটা র‍্যান্ডম নাম পাবে, আসল নাম কেউ জানবে না।</p>
+  <button class="primary" id="create">নতুন ঘর বানাও</button>
+  <p>মেসেজ কোথাও জমা থাকে না। সবাই বেরিয়ে গেলে ঘরটাও মুছে যায়।</p>
+</main>
+
+<!-- ঘর: চ্যাটের পেজ -->
+<div id="room" hidden>
+  <header>
+    <div class="info">
+      <div class="count" id="count">…</div>
+      <div class="me" id="me">সংযোগ হচ্ছে…</div>
+    </div>
+    <button class="share" id="share">লিংক শেয়ার করো</button>
+  </header>
+  <div id="status" hidden></div>
+  <div id="log" aria-live="polite">
+    <div class="empty" id="empty">এখনো কেউ কিছু লেখেনি। লিংকটা শেয়ার করে কাউকে ডাকো।</div>
+  </div>
+  <form id="form" autocomplete="off">
+    <input id="text" maxlength="500" placeholder="কিছু লেখো…" enterkeyhint="send" aria-label="মেসেজ">
+    <button id="send" disabled>পাঠাও</button>
+  </form>
+</div>
+
+<script>
+(() => {
+  const $ = (sel) => document.querySelector(sel);
+  const toBn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+
+  // লিংক দেখে বোঝা: /r/abc12345 হলে ঘরের ভেতরে, নইলে হোমে
+  const match = location.pathname.match(/^\/r\/([a-z0-9]{4,16})$/);
+  if (match) startRoom(match[1]);
+  else startHome();
+
+  /* ---------- হোম ---------- */
+  function startHome() {
+    $("#home").hidden = false;
+    $("#create").addEventListener("click", () => {
+      // ৮ অক্ষরের র‍্যান্ডম ঘরের নাম, যেটা অন্যদের আন্দাজ করা কঠিন
+      const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+      const bytes = crypto.getRandomValues(new Uint8Array(8));
+      const id = Array.from(bytes, (b) => chars[b % chars.length]).join("");
+      location.href = "/r/" + id;
+    });
+  }
+
+  /* ---------- ঘর ---------- */
+  function startRoom(roomId) {
+    $("#room").hidden = false;
+    const log = $("#log");
+    const input = $("#text");
+    const sendBtn = $("#send");
+    let ws = null;
+    let me = null;
+    let retry = 0;
+    let lastFrom = null;
+    let gaveUp = false;
+
+    function setStatus(text) {
+      $("#status").hidden = !text;
+      $("#status").textContent = text || "";
+    }
+
+    function addToLog(node) {
+      const nearBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+      const empty = $("#empty");
+      if (empty) empty.remove();
+      log.appendChild(node);
+      if (nearBottom || node.classList.contains("mine")) log.scrollTop = log.scrollHeight;
+    }
+
+    function addSystem(text) {
+      const div = document.createElement("div");
+      div.className = "sys";
+      div.textContent = text; // textContent: অন্যের লেখা কখনো কোড হিসেবে চলবে না
+      addToLog(div);
+      lastFrom = null;
+    }
+
+    function addMessage(m) {
+      const mine = me && m.from === me.id;
+      const wrap = document.createElement("div");
+      wrap.className = "msg" + (mine ? " mine" : "") + (lastFrom !== m.from ? " first" : "");
+      wrap.style.setProperty("--h", m.hue);
+      if (lastFrom !== m.from && !mine) {
+        const who = document.createElement("div");
+        who.className = "who";
+        who.textContent = m.emoji + " " + m.name;
+        wrap.appendChild(who);
+      }
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = m.text;
+      wrap.appendChild(bubble);
+      addToLog(wrap);
+      lastFrom = m.from;
+    }
+
+    function connect() {
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      ws = new WebSocket(`${proto}://${location.host}/ws?room=${roomId}`);
+
+      ws.onopen = () => {
+        retry = 0;
+        setStatus("");
+        sendBtn.disabled = false;
+      };
+
+      ws.onmessage = (event) => {
+        const m = JSON.parse(event.data);
+        if (m.type === "welcome") {
+          me = m.you;
+          $("#me").textContent = "তুমি: " + me.emoji + " " + me.name;
+        } else if (m.type === "count") {
+          $("#count").textContent = toBn(m.count) + " জন আছে";
+        } else if (m.type === "system") {
+          addSystem(m.text);
+        } else if (m.type === "msg") {
+          addMessage(m);
+        }
+      };
+
+      ws.onclose = (event) => {
+        sendBtn.disabled = true;
+        if (event.code === 4001) {
+          gaveUp = true;
+          setStatus("এই ঘরে আর জায়গা নেই (সর্বোচ্চ ৫০ জন)।");
+          return;
+        }
+        if (gaveUp) return;
+        setStatus("সংযোগ ছিঁড়ে গেছে, আবার চেষ্টা করছি…");
+        setTimeout(connect, Math.min(1000 * 2 ** retry++, 8000));
+      };
+    }
+
+    $("#form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text || !ws || ws.readyState !== 1) return;
+      ws.send(JSON.stringify({ text }));
+      input.value = "";
+      input.focus();
+    });
+
+    $("#share").addEventListener("click", async () => {
+      const url = location.href;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "নামহীন আড্ডা", text: "এই ঘরে ঢুকে আড্ডা দাও:", url });
+          return;
+        } catch (err) {
+          if (err.name === "AbortError") return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        const btn = $("#share");
+        btn.textContent = "কপি হয়েছে ✓";
+        setTimeout(() => (btn.textContent = "লিংক শেয়ার করো"), 1800);
+      } catch {
+        prompt("লিংকটা কপি করো:", url);
+      }
+    });
+
+    connect();
+  }
+})();
+</script>
+</body>
+</html>
