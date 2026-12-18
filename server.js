@@ -1,11 +1,16 @@
-// নামহীন আড্ডা — server
+// নামহীন আড্ডা — server (পুরোপুরি বেনামী সংস্করণ)
 // কাজ: (১) ওয়েবপেজ দেখানো (২) একই ঘরের মানুষদের মেসেজ পৌঁছে দেওয়া।
-// কোনো ডাটাবেস নেই, তাই মেসেজ কোথাও জমা থাকে না।
+// কোনো ডাটাবেস নেই, কোনো লগ নেই, তাই মেসেজ কোথাও জমা থাকে না।
+//
+// বেনামী রাখার নিয়ম:
+//  - কারো নাম, আইডি বা রঙ নেই। সবার মেসেজ দেখতে একই।
+//  - প্রতিটা মেসেজে শুধু লেখা যায়। সাথে "mine" নামে একটা হ্যাঁ/না চিহ্ন যায়,
+//    যেটা শুধু প্রেরকের নিজের কাছে "হ্যাঁ" হয়, যাতে সে নিজের মেসেজ ডানদিকে দেখে।
+//  - কে ঢুকল বা বেরোল সেই খবর যায় না। শুধু কতজন আছে সেই সংখ্যা যায়।
 
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
-const crypto = require("crypto");
 const { WebSocketServer } = require("ws");
 
 const PORT = process.env.PORT || 3000;
@@ -43,27 +48,6 @@ const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 2048 });
 // rooms: ঘরের নাম -> সেই ঘরের সবাই
 const rooms = new Map();
 
-const ANIMALS = [
-  ["🐯", "বাঘ"], ["🐘", "হাতি"], ["🦚", "ময়ূর"], ["🐟", "ইলিশ"],
-  ["🦊", "শিয়াল"], ["🦜", "টিয়া"], ["🦌", "হরিণ"], ["🐢", "কচ্ছপ"],
-  ["🦉", "পেঁচা"], ["🐒", "বানর"], ["🐬", "শুশুক"], ["🦆", "হাঁস"],
-];
-
-const toBn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
-
-function pickIdentity(room) {
-  const taken = new Set([...room].map((c) => c.identity.name));
-  for (let tries = 0; tries < 200; tries++) {
-    const [emoji, animal] = ANIMALS[crypto.randomInt(ANIMALS.length)];
-    const base = `অচেনা ${animal}`;
-    const name = tries < 20 ? base : `${base} ${toBn(crypto.randomInt(2, 100))}`;
-    if (!taken.has(name)) {
-      return { id: crypto.randomUUID().slice(0, 8), name, emoji, hue: crypto.randomInt(360) };
-    }
-  }
-  return { id: crypto.randomUUID().slice(0, 8), name: "অচেনা", emoji: "👤", hue: 200 };
-}
-
 function send(client, data) {
   if (client.readyState === 1) client.send(JSON.stringify(data));
 }
@@ -72,6 +56,13 @@ function broadcast(room, data) {
   const text = JSON.stringify(data);
   for (const client of room) {
     if (client.readyState === 1) client.send(text);
+  }
+}
+
+// মেসেজ সবাইকে পাঠানো হয় একই চেহারায়। শুধু প্রেরকের কপিতে mine: true থাকে।
+function broadcastMessage(room, sender, text) {
+  for (const client of room) {
+    send(client, { type: "msg", mine: client === sender, text });
   }
 }
 
@@ -86,14 +77,12 @@ wss.on("connection", (ws, req) => {
 
   if (room.size >= MAX_PEOPLE_PER_ROOM) return ws.close(4001, "room full");
 
-  ws.identity = pickIdentity(room);
   ws.alive = true;
   ws.recent = []; // স্প্যাম আটকাতে: শেষ কয়েকটা মেসেজের সময়
   room.add(ws);
 
-  send(ws, { type: "welcome", you: ws.identity, count: room.size });
+  send(ws, { type: "welcome", count: room.size });
   broadcast(room, { type: "count", count: room.size });
-  broadcast(room, { type: "system", text: `${ws.identity.emoji} ${ws.identity.name} ঢুকেছে` });
 
   ws.on("pong", () => (ws.alive = true));
 
@@ -104,7 +93,7 @@ wss.on("connection", (ws, req) => {
     } catch {
       return;
     }
-    if (typeof data.text !== "string") return;
+    if (!data || typeof data.text !== "string") return;
     const text = data.text.trim().slice(0, MAX_TEXT_LENGTH);
     if (!text) return;
 
@@ -116,14 +105,7 @@ wss.on("connection", (ws, req) => {
     }
     ws.recent.push(now);
 
-    broadcast(room, {
-      type: "msg",
-      from: ws.identity.id,
-      name: ws.identity.name,
-      emoji: ws.identity.emoji,
-      hue: ws.identity.hue,
-      text,
-    });
+    broadcastMessage(room, ws, text);
   });
 
   ws.on("close", () => {
@@ -132,7 +114,6 @@ wss.on("connection", (ws, req) => {
       rooms.delete(roomId); // সবাই বেরিয়ে গেলে ঘর মুছে যায়
     } else {
       broadcast(room, { type: "count", count: room.size });
-      broadcast(room, { type: "system", text: `${ws.identity.emoji} ${ws.identity.name} বেরিয়ে গেছে` });
     }
   });
 });
