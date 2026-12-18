@@ -18,7 +18,6 @@
     --accent-ink: #FFFFFF;
     --mine: #16233B;
     --mine-ink: #FFFFFF;
-    --who-l: 36%;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -31,7 +30,6 @@
       --accent-ink: #10151F;
       --mine: #E8ECF3;
       --mine-ink: #10151F;
-      --who-l: 72%;
     }
   }
 
@@ -131,10 +129,8 @@
   .empty { text-align: center; color: var(--muted); margin: 40px 16px; }
   .sys { text-align: center; color: var(--muted); font-size: .85rem; margin: 10px 0; }
 
-  .msg { display: flex; flex-direction: column; align-items: flex-start; margin: 3px 0; }
-  .msg.first { margin-top: 14px; }
+  .msg { display: flex; flex-direction: column; align-items: flex-start; margin: 5px 0; }
   .msg.mine { align-items: flex-end; }
-  .who { font-size: .82rem; font-weight: 600; margin: 0 4px 2px; color: hsl(var(--h) 60% var(--who-l)); }
   .bubble {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -178,10 +174,10 @@
 <!-- হোম: নতুন ঘর বানানোর পেজ -->
 <main id="home" hidden>
   <div class="masks" aria-hidden="true">
-    <span style="--h:20">🐯</span><span style="--h:150">🦉</span><span style="--h:210">🐟</span><span style="--h:300">🦚</span>
+    <span style="--h:20">🎭</span><span style="--h:150">🎭</span><span style="--h:210">🎭</span><span style="--h:300">🎭</span>
   </div>
   <h1>নাম নেই,<br>শুধু কথা।</h1>
-  <p>একটা ঘর বানাও, তারপর লিংকটা বন্ধুদের পাঠাও। যে-ই ঢুকবে সে একটা র‍্যান্ডম নাম পাবে, আসল নাম কেউ জানবে না।</p>
+  <p>একটা ঘর বানাও, তারপর লিংকটা বন্ধুদের পাঠাও। ঘরে সবাই একই “অচেনা” নামে থাকবে, তাই কে কী লিখেছে কেউ আলাদা করতে পারবে না।</p>
   <button class="primary" id="create">নতুন ঘর বানাও</button>
   <p>মেসেজ কোথাও জমা থাকে না। সবাই বেরিয়ে গেলে ঘরটাও মুছে যায়।</p>
 </main>
@@ -234,9 +230,7 @@
     const input = $("#text");
     const sendBtn = $("#send");
     let ws = null;
-    let me = null;
     let retry = 0;
-    let lastFrom = null;
     let gaveUp = false;
 
     function setStatus(text) {
@@ -257,26 +251,16 @@
       div.className = "sys";
       div.textContent = text; // textContent: অন্যের লেখা কখনো কোড হিসেবে চলবে না
       addToLog(div);
-      lastFrom = null;
     }
 
     function addMessage(m) {
-      const mine = me && m.from === me.id;
       const wrap = document.createElement("div");
-      wrap.className = "msg" + (mine ? " mine" : "") + (lastFrom !== m.from ? " first" : "");
-      wrap.style.setProperty("--h", m.hue);
-      if (lastFrom !== m.from && !mine) {
-        const who = document.createElement("div");
-        who.className = "who";
-        who.textContent = m.emoji + " " + m.name;
-        wrap.appendChild(who);
-      }
+      wrap.className = "msg" + (m.mine ? " mine" : "");
       const bubble = document.createElement("div");
       bubble.className = "bubble";
       bubble.textContent = m.text;
       wrap.appendChild(bubble);
       addToLog(wrap);
-      lastFrom = m.from;
     }
 
     function connect() {
@@ -292,8 +276,8 @@
       ws.onmessage = (event) => {
         const m = JSON.parse(event.data);
         if (m.type === "welcome") {
-          me = m.you;
-          $("#me").textContent = "তুমি: " + me.emoji + " " + me.name;
+          $("#count").textContent = toBn(m.count) + " জন আছে";
+          $("#me").textContent = "সবাই নামহীন · ডানদিকে তোমার মেসেজ";
         } else if (m.type === "count") {
           $("#count").textContent = toBn(m.count) + " জন আছে";
         } else if (m.type === "system") {
